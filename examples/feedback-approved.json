@@ -1,0 +1,13 @@
+{
+  "description": "Patterns approved by the user. The agent should repeat these.",
+  "maxEntries": 30,
+  "entries": [
+    {
+      "date": "2026-01-01",
+      "context": "Example: Use Haiku for lightweight cron jobs, Sonnet for analysis",
+      "decision": "approved",
+      "reason": "Reduces cost without losing quality for automated processes",
+      "tags": ["cost", "architecture"]
+    }
+  ]
+}
