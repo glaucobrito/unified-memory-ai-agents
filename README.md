@@ -140,9 +140,35 @@ Gemini Flash (free tier) works as a fallback but produces lower quality extracti
 
 Tactical lessons (marked with ⏳) expire after 30 days. Strategic lessons (marked with 🔒) are permanent. The pruner also removes tactical lessons that duplicate strategic ones (60% word overlap threshold).
 
+### Memory Health Check (Weekly)
+
+A governance script that detects inconsistencies without fixing them — it reports, you decide:
+
+- **Contradictions** — `MEMORY.md` says a project is 🟢 operational while `pending.md` says it has 0% execution
+- **Duplicate decisions** — two decisions with >70% word overlap (signals over-extraction)
+- **Stale pending items** — items sitting in pending.md for >14 days without update
+- **Missing L1 index** — large files (>10KB) without a summary index at the top
+- **Stale WIP** — `wip.md` not updated in >48h
+- **Unbounded growth** — lessons.md exceeding 100KB
+
+Output goes to `memory/health.md`. Zero tokens — pure Python text analysis.
+
 ### Bridge (Every 30 minutes)
 
 Detects new OpenClaw Telegram sessions and ingests raw observations into the capture database. No interpretation — just pipeline. The precompact handles the smart extraction downstream. Zero LLM tokens.
+
+## Progressive Memory (L0/L1/L2)
+
+Inspired by [AI-Context-OS](https://github.com/alexdcd/AI-Context-OS), we use depth levels to control how much memory loads at boot:
+
+- **L0** — `MEMORY.md` index. Always loaded. Points to everything. (~85 lines)
+- **L1** — Summary index at the top of large files (`decisions.md`, `lessons.md`). Lists the 15 most recent titles. Loaded at boot so the agent knows *what it knows* without loading full content. (~20 lines each)
+- **L2** — Full content below the L1 block. Loaded on demand via grep or vector search.
+
+The auto-precompact regenerates L1 indexes automatically when it adds new decisions or lessons.
+
+**Before:** Boot either loaded 131 KB of decisions+lessons (slow) or skipped them entirely (blind).
+**After:** Boot loads ~40 lines of L1 summaries and knows all 73 decisions and 58 lessons exist. Drills into L2 only when needed.
 
 ## Boot Sequence
 
